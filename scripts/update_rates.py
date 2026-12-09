@@ -28,6 +28,32 @@ def get(url):
 def rebuild():
     subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'build.py')], check=True)
 
+HISTORY = os.path.join(ROOT, 'data', 'history.json')
+
+def record_history(d):
+    """Keep one entry per day in data/history.json so the 30-day table on the
+    site grows on its own. Safe: never raises, never blocks the rate update."""
+    try:
+        date = (d.get('updated_iso') or '')[:10]
+        if not date:
+            return
+        try:
+            hist = load(HISTORY)
+            if not isinstance(hist, list):
+                hist = []
+        except Exception:
+            hist = []
+        entry = {'date': date,
+                 'gold24': d['gold']['24k_tola_sell'],
+                 'gold22': d['gold']['22k_tola_sell'],
+                 'silver_psl': d['silver']['psl_tola_sell'],
+                 'silver_rawa': d['silver']['rawa_tola_sell']}
+        hist = [h for h in hist if h.get('date') != date] + [entry]
+        hist.sort(key=lambda h: h.get('date', ''))
+        save(HISTORY, hist[-90:])
+    except Exception as e:
+        print('history not recorded:', e)
+
 def load(p):
     with open(p, encoding='utf-8') as f:
         return json.load(f)
@@ -131,6 +157,7 @@ def main():
             old['last_updated'] = new['last_updated']
             old['updated_iso'] = new['updated_iso']
             save(RATES, old)
+            record_history(old)
             rebuild()
             age_txt = 'unknown age' if age_h is None else f'{age_h:.1f} h old'
             print('Prices unchanged; refreshed Updated time (was', age_txt + ').')
@@ -138,6 +165,7 @@ def main():
             print('Prices unchanged: nothing to publish.')
         return 0
     save(RATES, new)
+    record_history(new)
     rebuild()
     print('Updated:', new['last_updated'], '| gold 24K', g24, '| silver PSL', psl)
     return 0

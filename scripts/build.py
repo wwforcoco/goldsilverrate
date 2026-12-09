@@ -1,6 +1,11 @@
 import json, os
 OUT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D=json.load(open(f'{OUT}/data/rates.json'))
+try:
+    HIST=json.load(open(f'{OUT}/data/history.json'))
+    if not isinstance(HIST,list): HIST=[]
+except Exception:
+    HIST=[]
 T=11.664
 SITE='https://goldsilverrate.pk'
 DATE=D.get('updated_iso','2026-11-13')[:10]
@@ -28,6 +33,20 @@ def gold_rows():
         r.append(row(f'{k} Gold - 1 Tola',1,s,b))
         r.append(row(f'{k} Gold - 10 Gram',10*G,s,b))
     return r
+def hist_date(ds):
+    try:
+        from datetime import datetime as _dt
+        return _dt.strptime(ds,'%Y-%m-%d').strftime('%d %b %Y')
+    except Exception:
+        return ds
+def history_table():
+    rows=sorted(HIST,key=lambda h:h.get('date',''),reverse=True)[:30]
+    if not rows: return ''
+    h='<h2 id="rate-history">Gold and silver rates: last 30 days</h2><div class="tablebox"><table><caption>Daily selling price per tola (Rs)</caption><thead><tr><th scope="col">Date</th><th scope="col">Gold 24K / tola</th><th scope="col">Gold 22K / tola</th><th scope="col">Silver PSL / tola</th><th scope="col">Silver Rawa / tola</th></tr></thead><tbody>'
+    for r in rows:
+        h+=f'<tr><td>{hist_date(r.get("date",""))}</td><td>{pk(r["gold24"])}</td><td>{pk(r["gold22"])}</td><td>{pk(r["silver_psl"])}</td><td>{pk(r["silver_rawa"])}</td></tr>'
+    return h+'</tbody></table></div><p class="note">Selling price per tola, one rate per day, as shown on this site each day. Rates can change during the day; this table keeps the trend. Updated daily.</p>'
+HISTORY_SECT=history_table()
 PSLT=table('PSL silver bar rates today',silver_rows(ps,pb,'PSL'))
 RAWAT=table('Rawa (local refine) silver rates today',silver_rows(rs,rb,'Rawa'))
 GOLDT=table('Gold rates today by karat',gold_rows())
@@ -108,14 +127,14 @@ add('silver-rate-pakistan',short='Silver Rate',
  h1='Silver Rate in Pakistan Today',
  lead=f'Today silver sells at {pk(ps)} per tola for PSL bars and {pk(rs)} per tola for local Rawa. Here is the full list for tola, gram and kilo, so you can see your exact weight without doing any sums.',
  product=('Silver per tola in Pakistan',ps),
- body=lambda:PSLT+RAWAT+PSLKBET+NOTE_S+'''
+ body=lambda:PSLT+RAWAT+PSLKBET+NOTE_S+HISTORY_SECT+'''
 <h2>Three kinds of silver you will hear about</h2>
 <h3>Pure 999 fine silver</h3><p>This is silver that is 99.9% pure. It is sold as sealed bars and bullion pieces, and it is the form most people use to save money in silver. Dealers pay a little less when you sell it back, which is why you see two prices.</p>
 <h3>Local Rawa silver</h3><p>Rawa is the silver sold loose in the Sarafa Bazar by weight. It is cheaper per tola than a sealed bar because there is no bar premium, but you need a dealer you trust to test the purity.</p>
 <h3>PSL sealed bars</h3><p>These come in sealed packs with a QR code. Because the weight and purity are already marked, they are easy to resell. See our <a href="/psl-silver-rate-pakistan">PSL silver bar page</a> for the buying checklist.</p>
 <h2>What moves the silver price in Pakistan</h2>
 <ul><li>The international silver price, which changes through the day.</li><li>The dollar to rupee rate. When the dollar goes up, silver costs more rupees.</li><li>Demand from factories, since silver is used in electronics and solar panels.</li><li>Local demand and supply in the big Sarafa markets.</li></ul>
-<p>Because of these four things the rate can change more than once in a day. We show one benchmark rate with the time it was updated, so you always know how fresh it is. We do not keep a past rate archive on this page yet, so check the update time before you decide.</p>
+<p>Because of these four things the rate can change more than once in a day. We show one benchmark rate with the time it was updated, so you always know how fresh it is. The table above keeps the last 30 days of rates, so you can see the trend. Check the update time before you decide.</p>
 '''+ZAKAT_SECT+CITY_SECT+'''<h2>Check other weights</h2>'''+rel(['1-tola-silver-price-pakistan','10-tola-silver-price-pakistan','52-tola-chandi-price-pakistan','1-kg-silver-bar','10-gram-silver-price-pakistan']),
  faqs=[('What is the PSL 10 Tola Silver Bar price in Pakistan today?',f'The PSL 10 tola silver bar sells for {pk(ps*10)} today, and dealers buy it back for about {pk(pb*10)}. Last updated: {UP}.'),
        ('What is the 52 Tola Chandi price in Pakistan today for Zakat?',f'52 tola of silver is {pk(ps*52)} at the 999 pure rate ({pk(rs*52)} as local Rawa). The Zakat nisab of 52.5 tola (612.36 grams) comes to {pk(ps*52.5)} today. Last updated: {UP}.'),
@@ -250,7 +269,7 @@ add('gold-rate-pakistan',short='Gold Rate',
  h1='Gold Rate in Pakistan Today',
  lead=f'24K gold is {pk(g24s)} per tola today. 22K gold is {pk(g22s)} per tola and 21K gold is {pk(g21s)} per tola. Last updated: {UP}.',
  product=('24K Gold per Tola',g24s),
- body=lambda:GOLDT+NOTE_G+KBE_GOLD_SECT+'''
+ body=lambda:GOLDT+NOTE_G+HISTORY_SECT+KBE_GOLD_SECT+'''
 <h2>What the karat number means</h2>
 <p>Karat tells you how much of the piece is pure gold. 24K is pure. 22K is 22 parts gold out of 24, so about 91.6%. 21K is 87.5% and 18K is 75%. The rest is another metal such as copper that makes the gold harder.</p>
 <h2>Which karat is used for what</h2>
@@ -471,7 +490,7 @@ hb=f'''<section class="hero"><span class="stamp"><i></i>Updated: {UP}</span><h1>
 <div class="card silver"><h2>Silver - PSL Bar</h2><div class="price-row"><div class="price"><small>Selling (per tola)</small><strong>{pk(ps)}</strong></div><div class="price"><small>Buying (per tola)</small><strong>{pk(pb)}</strong></div></div><p class="note">Rawa: {pk(rs)} selling &middot; {pk(rb)} buying per tola</p><a href="/silver-rate-pakistan">See all silver rates &rarr;</a></div></div>
 <p class="note wa"><a href="https://whatsapp.com/channel/0029Vb9bQ314tRrpC46GBr41" target="_blank" rel="noopener">Get daily rate updates: join our WhatsApp channel &rarr;</a></p>
 <h2>Calculator</h2>{calc_widget()}
-<h2>All weights at a glance</h2>{PSLT}{RAWAT}{GOLDT}{NOTE_G}
+<h2>All weights at a glance</h2>{PSLT}{RAWAT}{GOLDT}{NOTE_G}{HISTORY_SECT}
 <h2>Bar prices and Zakat in short</h2>
 <div class="grid three">
 <div class="card"><h3>PSL &amp; KBE silver bars</h3><p>1 tola: <strong>{pk(ps)}</strong> &middot; 10 tola bar: <strong>{pk(ps*10)}</strong> &middot; 10 gram: <strong>{pk(10*G*ps)}</strong></p><p><a href="/silver-rate-pakistan#psl-kbe-silver-bars">Full silver bar table &rarr;</a></p></div>
