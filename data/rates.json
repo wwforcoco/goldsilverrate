@@ -1,16 +1,16 @@
 {
-  "last_updated": "22 Dec 2026, 05:22 AM PKT",
-  "updated_iso": "2026-12-22T05:22:32+05:00",
+  "last_updated": "22 Dec 2026, 12:28 PM PKT",
+  "updated_iso": "2026-12-22T12:28:32+05:00",
   "silver": {
-    "psl_tola_sell": 4940,
-    "psl_tola_buy": 4790,
-    "rawa_tola_sell": 4460,
-    "rawa_tola_buy": 4330
+    "psl_tola_sell": 4860,
+    "psl_tola_buy": 4710,
+    "rawa_tola_sell": 4390,
+    "rawa_tola_buy": 4260
   },
   "gold": {
-    "24k_tola_sell": 391400,
-    "24k_tola_buy": 388400,
-    "22k_tola_sell": 358783,
-    "21k_tola_sell": 342475
+    "24k_tola_sell": 388700,
+    "24k_tola_buy": 385700,
+    "22k_tola_sell": 356308,
+    "21k_tola_sell": 340112
   }
 }
