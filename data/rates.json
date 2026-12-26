@@ -1,11 +1,11 @@
 {
-  "last_updated": "26 Dec 2026, 02:42 PM PKT",
-  "updated_iso": "2026-12-26T14:42:20+05:00",
+  "last_updated": "26 Dec 2026, 09:13 PM PKT",
+  "updated_iso": "2026-12-26T21:13:29+05:00",
   "silver": {
-    "psl_tola_sell": 5000,
-    "psl_tola_buy": 4850,
-    "rawa_tola_sell": 4510,
-    "rawa_tola_buy": 4380
+    "psl_tola_sell": 4990,
+    "psl_tola_buy": 4840,
+    "rawa_tola_sell": 4500,
+    "rawa_tola_buy": 4370
   },
   "gold": {
     "24k_tola_sell": 392800,
